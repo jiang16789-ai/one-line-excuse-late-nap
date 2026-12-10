@@ -4,9 +4,13 @@ The harness runs this program twice in a sandbox and reads the file it
 writes; a local run can point MAKEFUN_OUTPUT_DIR at another directory.
 The gate accepts UTF-8 text of 1 to 120 characters, not only white space,
 so the line passes that check before it is written.
+
+Pass --print to see the line on stdout without writing anything: handy for
+reading the entry exactly as the gate receives it.
 """
 
 import os
+import sys
 from pathlib import Path
 
 MAX_CHARS = 120
@@ -32,9 +36,14 @@ def output_dir() -> Path:
     return Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     text = entry_text()
     gate_check(text)
+    if argv is None:
+        argv = sys.argv[1:]
+    if "--print" in argv:
+        print(text, end="")
+        return
     out = output_dir()
     out.mkdir(parents=True, exist_ok=True)
     (out / "entry.txt").write_text(text, encoding="utf-8")
